@@ -1,0 +1,495 @@
+{
+  "name": "Blog to Social Media - Publish Approved (GHL)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        624,
+        816
+      ],
+      "id": "8d292a9b-aaa8-4e99-9cf6-474900621f26",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 10 * * *"
+            }
+          ]
+        }
+      },
+      "id": "b92561f6-7a78-411b-bf13-75493ff302e4",
+      "name": "Daily 10am Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst ready = items.filter(item => {\n  const status = (item.json.Status || '').toUpperCase();\n  const publishDate = (item.json['Publish Date'] || '').trim();\n  \n  // Must be APPROVED\n  if (status !== 'APPROVED') return false;\n  \n  // Must have a Publish Date set\n  if (!publishDate) return false;\n  \n  return true;\n});\n\n// Graceful exit for scheduled runs\nif (ready.length === 0) {\n  return [];\n}\n\nreturn ready;"
+      },
+      "id": "14fb9c37-6bc3-4570-b659-a312055b97af",
+      "name": "Filter Approved Only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1216,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/social-media-posting/qRUMWXbQB0SlSnhYMDGP/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ \"accountIds\": [\"REPLACE_WITH_TWITTER_ACCOUNT_ID\"], \"summary\": $json.Twitter, \"scheduleDate\": $json['Publish Date'] + \"T14:00:00Z\" }) }}",
+        "options": {}
+      },
+      "id": "5b50697c-6587-4ccc-8ea8-3080d0c327d8",
+      "name": "GHL Post Twitter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1456,
+        640
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "HFWnmLW78ri1zhLW",
+          "name": "Image Header"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/social-media-posting/qRUMWXbQB0SlSnhYMDGP/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ \"accountIds\": [\"680620f6cab76a8e3835ade0_qRUMWXbQB0SlSnhYMDGP_100382488356100_page\"], \"summary\": $json.Facebook, \"mediaUrls\": $json['FB LinkedIn Image'] ? [$json['FB LinkedIn Image'].replace('/view', '').replace('/file/d/', '/uc?export=download&id=')] : [], \"scheduleDate\": $json['Publish Date'] + \"T14:00:00Z\" }) }}",
+        "options": {}
+      },
+      "id": "dca73153-a070-47f1-b3bf-cd45f781391f",
+      "name": "GHL Post Facebook",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1696,
+        640
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/social-media-posting/qRUMWXbQB0SlSnhYMDGP/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ \"accountIds\": [\"68062437856c60f967b9db83_qRUMWXbQB0SlSnhYMDGP_37844059_page\"], \"summary\": $json.LinkedIn, \"mediaUrls\": $json['FB LinkedIn Image'] ? [$json['FB LinkedIn Image'].replace('/view', '').replace('/file/d/', '/uc?export=download&id=')] : [], \"scheduleDate\": $json['Publish Date'] + \"T14:00:00Z\" }) }}",
+        "options": {}
+      },
+      "id": "8a2887a3-a515-451f-9e3e-8ce08ba58208",
+      "name": "GHL Post LinkedIn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1936,
+        640
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/social-media-posting/qRUMWXbQB0SlSnhYMDGP/posts",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ \"accountIds\": [\"REPLACE_WITH_INSTAGRAM_ACCOUNT_ID\"], \"summary\": $json.Instagram, \"mediaUrls\": $json['Instagram Image'] ? [$json['Instagram Image'].replace('/view', '').replace('/file/d/', '/uc?export=download&id=')] : [], \"scheduleDate\": $json['Publish Date'] + \"T14:00:00Z\" }) }}",
+        "options": {}
+      },
+      "id": "ad63b7e2-1d98-4eb3-bfbc-d6a0942489af",
+      "name": "GHL Post Instagram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2176,
+        640
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1sEXtKv_ZWGxuw8T4REG_0OM49MrCOw1rVwMNldUMt5Y/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1549572575,
+          "mode": "list",
+          "cachedResultName": "Drafts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sEXtKv_ZWGxuw8T4REG_0OM49MrCOw1rVwMNldUMt5Y/edit#gid=1549572575"
+        },
+        "options": {}
+      },
+      "id": "2ab309ff-9908-489e-9638-0cb688b05359",
+      "name": "Read Drafts Sheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        976,
+        640
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JJK3zCTSqrj0LTm0",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1sEXtKv_ZWGxuw8T4REG_0OM49MrCOw1rVwMNldUMt5Y/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1549572575,
+          "mode": "list",
+          "cachedResultName": "Drafts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sEXtKv_ZWGxuw8T4REG_0OM49MrCOw1rVwMNldUMt5Y/edit#gid=1549572575"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Blog ID",
+              "displayName": "Blog ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Blog URL",
+              "displayName": "Blog URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Twitter",
+              "displayName": "Twitter",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facebook",
+              "displayName": "Facebook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram",
+              "displayName": "Instagram",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "FB LinkedIn Image",
+              "displayName": "FB LinkedIn Image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram Image",
+              "displayName": "Instagram Image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Generated Date",
+              "displayName": "Generated Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Publish Date",
+              "displayName": "Publish Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Posted Date",
+              "displayName": "Posted Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes",
+              "displayName": "Notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image Prompt",
+              "displayName": "Image Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "75cd71de-cc02-435e-8738-ae6d318480e7",
+      "name": "Mark as Posted1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2416,
+        640
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JJK3zCTSqrj0LTm0",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Drafts Sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 10am Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read Drafts Sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Approved Only": {
+      "main": [
+        [
+          {
+            "node": "GHL Post Twitter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GHL Post Twitter": {
+      "main": [
+        [
+          {
+            "node": "GHL Post Facebook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GHL Post Facebook": {
+      "main": [
+        [
+          {
+            "node": "GHL Post LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GHL Post LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "GHL Post Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GHL Post Instagram": {
+      "main": [
+        [
+          {
+            "node": "Mark as Posted1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Drafts Sheet1": {
+      "main": [
+        [
+          {
+            "node": "Filter Approved Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "802901d3-460b-4c52-b1e0-45b88b079f13",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b5ffc4697137355ab85702edbc66e3276e73f734e76279399445877c1ce97640"
+  },
+  "id": "o5EKOdUa1YwstLaB",
+  "tags": []
+}

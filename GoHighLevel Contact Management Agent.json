@@ -1,0 +1,1496 @@
+{
+  "name": "GoHighLevel Contact Management Agent",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        5936,
+        -128
+      ],
+      "id": "6abc48fc-962b-4b1e-adf9-f13ab4b1b199",
+      "name": "Execute Workflow Trigger"
+    },
+    {
+      "parameters": {
+        "content": "## 🎯 GoHighLevel Contact Management Agent\n\n**Purpose:** Handle all GoHighLevel contact, conversation, opportunity, calendar, payment, and location operations via Telegram bot\n\n**Capabilities:**\n- ✅ Create, update, upsert contacts\n- ✅ Search and list contacts\n- ✅ Add/remove tags\n- ✅ Search conversations\n- ✅ Send messages\n- ✅ Manage opportunities\n- ✅ Calendar appointments\n- ✅ Payment queries\n- ✅ Location info\n\n**Setup Required:**\n1. Create GoHighLevel Private Integration\n2. Copy API token\n3. Get Location ID from GoHighLevel\n4. Add credentials to HTTP Request nodes\n5. Test with \"list contacts\" command",
+        "height": 619,
+        "width": 459,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5376,
+        -288
+      ],
+      "id": "4fe02da2-9525-44ff-af74-5de8fcc6a32b",
+      "name": "Setup Guide"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "user-input",
+              "name": "userInput",
+              "value": "={{ $json.query }}",
+              "type": "string"
+            },
+            {
+              "id": "user-input-lower",
+              "name": "userInputLower",
+              "value": "={{ $json.query.toLowerCase() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5952,
+        128
+      ],
+      "id": "24f20bc9-57af-49e2-9549-210a8db2a3dc",
+      "name": "Prepare Input"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/contacts/",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.parsedData }}",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        -112
+      ],
+      "id": "8296112d-11b2-445e-ae51-78895d63bef8",
+      "name": "API - Create Contact",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $json.contactId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.parsedData }}",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        32
+      ],
+      "id": "f7e544f7-f3c2-4fdb-8ec2-85900d8087d6",
+      "name": "API - Update Contact",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/contacts/upsert",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.parsedData }}",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        176
+      ],
+      "id": "bfa229e8-028f-46a3-8557-d503edd438e7",
+      "name": "API - Upsert Contact",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://services.leadconnectorhq.com/contacts/?locationId={{ $json.locationId }}&limit={{ $json.limit || 20 }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "goHighLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        320
+      ],
+      "id": "2e5afb73-c509-405c-b155-fc5b3dcd172d",
+      "name": "API - List Contacts"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/contacts/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.parsedData }}",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        448
+      ],
+      "id": "c8bb755e-bf66-441f-8985-c6615b0e25bf",
+      "name": "API - Search Contact",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $json.contactId }}/tags",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"tags\": $json.tags } }}",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        592
+      ],
+      "id": "954177eb-360c-40fe-b661-eb5e40575355",
+      "name": "API - Add Tags",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "DELETE",
+        "url": "=https://services.leadconnectorhq.com/contacts/{{ $json.contactId }}/tags",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"tags\": $json.tags } }}",
+        "options": {
+          "response": {
+            "response": {}
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        736
+      ],
+      "id": "d7b9e7ff-1c78-47f3-9237-18ecdc409fb3",
+      "name": "API - Remove Tags",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Create Contact Request\nconst input = $input.first().json.userInput;\n\n// Extract contact details using simple parsing\nlet data = {\n  locationId: \"qRUMWXbQB0SlSnhYMDGP\" // Will be replaced in setup\n};\n\n// Try to extract firstName\nconst firstNameMatch = input.match(/first\\s*name[:\\s]+([A-Za-z]+)/i);\nif (firstNameMatch) {\n  data.firstName = firstNameMatch[1];\n}\n\n// Try to extract lastName\nconst lastNameMatch = input.match(/last\\s*name[:\\s]+([A-Za-z]+)/i);\nif (lastNameMatch) {\n  data.lastName = lastNameMatch[1];\n}\n\n// Try to extract email\nconst emailMatch = input.match(/email[:\\s]+([^\\s,]+@[^\\s,]+)/i);\nif (emailMatch) {\n  data.email = emailMatch[1];\n}\n\n// Try to extract phone (various formats)\nconst phoneMatch = input.match(/phone[:\\s]+([+]?[0-9\\s\\-\\(\\)]+)/i);\nif (phoneMatch) {\n  data.phone = phoneMatch[1].replace(/[^0-9+]/g, '');\n}\n\n// Try to extract company\nconst companyMatch = input.match(/company[:\\s]+([A-Za-z0-9\\s&]+)/i);\nif (companyMatch) {\n  data.companyName = companyMatch[1].trim();\n}\n\nreturn {\n  json: {\n    parsedData: data,\n    originalInput: input\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        -112
+      ],
+      "id": "07b829e1-a8a0-40a4-910d-2cf52ed914cc",
+      "name": "Parse Create Contact"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Update Contact Request\nconst input = $input.first().json.userInput;\n\n// Extract contact ID - must be present\nconst idMatch = input.match(/(?:id|contact)[:\\s]+([A-Za-z0-9_\\-]+)/i);\nif (!idMatch || !idMatch[1]) {\n  throw new Error('Contact ID is required for update. Format: \"update contact id: xyz123 firstName: John\"');\n}\n\nconst contactId = idMatch[1];\nlet data = {};\n\n// Extract fields to update - use optional chaining\nconst firstNameMatch = input.match(/first\\s*name[:\\s]+([A-Za-z]+)/i);\nif (firstNameMatch && firstNameMatch[1]) {\n  data.firstName = firstNameMatch[1];\n}\n\nconst lastNameMatch = input.match(/last\\s*name[:\\s]+([A-Za-z]+)/i);\nif (lastNameMatch && lastNameMatch[1]) {\n  data.lastName = lastNameMatch[1];\n}\n\nconst emailMatch = input.match(/email[:\\s]+([^\\s,]+@[^\\s,]+)/i);\nif (emailMatch && emailMatch[1]) {\n  data.email = emailMatch[1];\n}\n\nconst phoneMatch = input.match(/phone[:\\s]+([+]?[0-9\\s\\-\\(\\)]+)/i);\nif (phoneMatch && phoneMatch[1]) {\n  data.phone = phoneMatch[1].replace(/[^0-9+]/g, '');\n}\n\nconst companyMatch = input.match(/company[:\\s]+([A-Za-z0-9\\s&]+)/i);\nif (companyMatch && companyMatch[1]) {\n  data.companyName = companyMatch[1].trim();\n}\n\n// Check if we have at least one field to update\nif (Object.keys(data).length === 0) {\n  throw new Error('At least one field must be provided to update. Format: \"update contact id: xyz123 firstName: John\"');\n}\n\nreturn {\n  json: {\n    contactId: contactId,\n    parsedData: data,\n    originalInput: input\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        32
+      ],
+      "id": "d7e5af6f-67a0-44ea-a7cc-8f73c1d6e224",
+      "name": "Parse Update Contact"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Upsert Contact Request\nconst input = $input.first().json.userInput;\n\nlet data = {\n  locationId: \"qRUMWXbQB0SlSnhYMDGP\"\n};\n\n// Extract contact details\nconst firstNameMatch = input.match(/first\\s*name[:\\s]+([A-Za-z]+)/i);\nif (firstNameMatch) data.firstName = firstNameMatch[1];\n\nconst lastNameMatch = input.match(/last\\s*name[:\\s]+([A-Za-z]+)/i);\nif (lastNameMatch) data.lastName = lastNameMatch[1];\n\nconst emailMatch = input.match(/email[:\\s]+([^\\s,]+@[^\\s,]+)/i);\nif (emailMatch) data.email = emailMatch[1];\n\nconst phoneMatch = input.match(/phone[:\\s]+([+]?[0-9\\s\\-\\(\\)]+)/i);\nif (phoneMatch) data.phone = phoneMatch[1].replace(/[^0-9+]/g, '');\n\nconst companyMatch = input.match(/company[:\\s]+([A-Za-z0-9\\s&]+)/i);\nif (companyMatch) data.companyName = companyMatch[1].trim();\n\nreturn {\n  json: {\n    parsedData: data,\n    originalInput: input\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        176
+      ],
+      "id": "7ad06b72-3abb-4300-af28-7eaa569b1322",
+      "name": "Parse Upsert Contact"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse List Contacts Request\nconst input = $input.first().json.userInput;\n\nlet data = {\n  locationId: \"qRUMWXbQB0SlSnhYMDGP\",\n  limit: 20\n};\n\n// Extract limit if specified\nconst limitMatch = input.match(/limit[:\\s]+(\\d+)/i);\nif (limitMatch) {\n  data.limit = parseInt(limitMatch[1]);\n}\n\nreturn {\n  json: data\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        320
+      ],
+      "id": "582aae0b-efa4-4cf3-896b-949266adc4a9",
+      "name": "Parse List Contacts"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Search Contact Request\nconst input = $input.first().json.userInput;\n\nlet data = {\n  locationId: \"qRUMWXbQB0SlSnhYMDGP\"\n};\n\n// Extract email search\nconst emailMatch = input.match(/email[:\\s]+([^\\s,]+@[^\\s,]+)/i);\nif (emailMatch) {\n  data.email = emailMatch[1];\n}\n\n// Extract phone search (must be E.164 format: +13145557878)\nconst phoneMatch = input.match(/phone[:\\s]+([+]?[0-9]+)/i);\nif (phoneMatch) {\n  let phone = phoneMatch[1];\n  if (!phone.startsWith('+')) {\n    phone = '+' + phone;\n  }\n  data.phone = phone;\n}\n\n// Extract name search\nconst nameMatch = input.match(/name[:\\s]+([A-Za-z\\s]+?)(?:\\s*(?:email|phone|$))/i);\nif (nameMatch) {\n  data.query = nameMatch[1].trim();\n}\n\nif (!data.email && !data.phone && !data.query) {\n  throw new Error('Please provide email, phone, or name to search. Example: \"search contact email: john@example.com\"');\n}\n\nreturn {\n  json: {\n    parsedData: data,\n    originalInput: input\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        448
+      ],
+      "id": "bc06a423-30a3-4316-bf2d-dfd6c7e3a473",
+      "name": "Parse Search Contact"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Add Tags Request\nconst input = $input.first().json.userInput;\n\n// Extract contact ID - try multiple patterns\nlet idMatch = input.match(/(?:contact\\s*)?id[:\\s]+([A-Za-z0-9_\\-]+)/i);\nif (!idMatch) {\n  // Try alternative pattern: \"add tags to xyz123\"\n  idMatch = input.match(/(?:add\\s*tags\\s*to\\s*)([A-Za-z0-9_\\-]+)(?:\\s+tags?)/i);\n}\nif (!idMatch) {\n  // Try another pattern: \"tag contact xyz123\"\n  idMatch = input.match(/(?:tag\\s*contact\\s*)([A-Za-z0-9_\\-]+)/i);\n}\n\nif (!idMatch || !idMatch[1]) {\n  throw new Error('Contact ID is required. Examples:\\n- \"add tags to contact id: xyz123 tags: vip,customer\"\\n- \"add tags to xyz123 tags: vip\"\\n- \"tag contact xyz123 with vip,customer\"');\n}\n\nconst contactId = idMatch[1];\n\n// Extract tags - try multiple patterns\nlet tagsMatch = input.match(/tags?[:\\s]+([A-Za-z0-9,\\s_\\-]+)/i);\nif (!tagsMatch) {\n  // Try alternative: \"with tag1,tag2\"\n  tagsMatch = input.match(/(?:with\\s+)([A-Za-z0-9,\\s_\\-]+)/i);\n}\n\nif (!tagsMatch || !tagsMatch[1]) {\n  throw new Error('Tags are required. Examples:\\n- \"add tags to contact id: xyz123 tags: vip,customer\"\\n- \"add tags to xyz123 tags: vip\"\\n- \"tag contact xyz123 with vip,customer\"');\n}\n\nconst tags = tagsMatch[1].split(',').map(t => t.trim()).filter(t => t.length > 0);\n\nif (tags.length === 0) {\n  throw new Error('At least one tag is required.');\n}\n\nreturn {\n  json: {\n    contactId: contactId,\n    tags: tags,\n    originalInput: input\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        592
+      ],
+      "id": "8a6b560b-c171-4a9a-9bb3-0d9b2256d338",
+      "name": "Parse Add Tags"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Remove Tags Request\nconst input = $input.first().json.userInput;\n\n// Extract contact ID\nconst idMatch = input.match(/(?:id|contact)[:\\s]+([A-Za-z0-9_\\-]+)/i);\nif (!idMatch) {\n  throw new Error('Contact ID is required. Format: \"remove tags from contact id: xyz123 tags: old,inactive\"');\n}\n\n// Extract tags\nconst tagsMatch = input.match(/tags?[:\\s]+([A-Za-z0-9,\\s_\\-]+)/i);\nif (!tagsMatch) {\n  throw new Error('Tags are required. Format: \"remove tags from contact id: xyz123 tags: old,inactive\"');\n}\n\nconst tags = tagsMatch[1].split(',').map(t => t.trim());\n\nreturn {\n  json: {\n    contactId: idMatch[1],\n    tags: tags,\n    originalInput: input\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        736
+      ],
+      "id": "10784849-2e35-4da5-94e3-9ee82d6279c1",
+      "name": "Parse Remove Tags"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://services.leadconnectorhq.com/conversations/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.parsedData }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        880
+      ],
+      "id": "3dfa4686-2ffe-4c9e-9f00-685ec2405bb8",
+      "name": "API - Conversation Ops",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Conversation Operations\nconst input = $input.first().json.userInput.toLowerCase();\n\nlet endpoint = '';\nlet method = 'POST';\nlet data = {\n  locationId: \"qRUMWXbQB0SlSnhYMDGP\"\n};\n\nif (input.includes('search conversation')) {\n  endpoint = '/conversations/search';\n  // Extract contact ID if provided\n  const contactMatch = input.match(/contact[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (contactMatch) data.contactId = contactMatch[1];\n} else if (input.includes('get message') || input.includes('show message')) {\n  endpoint = '/conversations/messages';\n  method = 'GET';\n  const convMatch = input.match(/conversation[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (convMatch) data.conversationId = convMatch[1];\n} else if (input.includes('send message')) {\n  endpoint = '/conversations/messages';\n  const convMatch = input.match(/conversation[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (convMatch) data.conversationId = convMatch[1];\n  \n  const messageMatch = input.match(/message[:\\s]+[\"']?([^\"']+)[\"']?/i);\n  if (messageMatch) data.message = messageMatch[1].trim();\n}\n\nreturn {\n  json: {\n    parsedData: data,\n    endpoint: endpoint,\n    method: method,\n    originalInput: $input.first().json.userInput\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        880
+      ],
+      "id": "c1160483-c5d7-40e5-9604-2c7c2f70ed65",
+      "name": "Parse Conversation Ops"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://services.leadconnectorhq.com{{ $json.endpoint }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.parsedData }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        1008
+      ],
+      "id": "2d64da51-4551-44d9-81a6-18a058ced82e",
+      "name": "API - Opportunity Ops",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Opportunity Operations\nconst input = $input.first().json.userInput.toLowerCase();\n\nlet endpoint = '';\nlet method = 'POST';\nlet data = {\n  locationId: \"qRUMWXbQB0SlSnhYMDGP\"\n};\n\nif (input.includes('search opportunit') || input.includes('find opportunit')) {\n  endpoint = '/opportunities/search';\n  const contactMatch = input.match(/contact[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (contactMatch) data.contactId = contactMatch[1];\n} else if (input.includes('get pipeline')) {\n  endpoint = '/opportunities/pipelines';\n  method = 'GET';\n} else if (input.includes('get opportunit')) {\n  const oppMatch = input.match(/(?:id|opportunity)[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (oppMatch) {\n    endpoint = `/opportunities/${oppMatch[1]}`;\n    method = 'GET';\n  }\n} else if (input.includes('update opportunit')) {\n  const oppMatch = input.match(/(?:id|opportunity)[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (oppMatch) {\n    endpoint = `/opportunities/${oppMatch[1]}`;\n    method = 'PUT';\n  }\n}\n\nreturn {\n  json: {\n    parsedData: data,\n    endpoint: endpoint,\n    method: method,\n    originalInput: $input.first().json.userInput\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        1008
+      ],
+      "id": "300f0632-3219-4784-9acb-7f7cbf2724d7",
+      "name": "Parse Opportunity Ops"
+    },
+    {
+      "parameters": {
+        "method": "={{ $json.method }}",
+        "url": "=https://services.leadconnectorhq.com{{ $json.endpoint }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.parsedData }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        1152
+      ],
+      "id": "36b9ded3-ff49-474d-a8bd-66ec1d725b98",
+      "name": "API - Calendar Ops",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Calendar Operations\nconst input = $input.first().json.userInput.toLowerCase();\n\nlet endpoint = '';\nlet method = 'GET';\nlet data = {};\n\nif (input.includes('get calendar') || input.includes('list event')) {\n  const calMatch = input.match(/calendar[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (calMatch) {\n    endpoint = `/calendars/${calMatch[1]}/events`;\n  }\n} else if (input.includes('get appointment note')) {\n  const apptMatch = input.match(/appointment[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (apptMatch) {\n    endpoint = `/calendars/events/appointments/${apptMatch[1]}`;\n  }\n} else if (input.includes('create appointment')) {\n  endpoint = '/calendars/events/appointments';\n  method = 'POST';\n  \n  const calMatch = input.match(/calendar[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (calMatch) data.calendarId = calMatch[1];\n  \n  const contactMatch = input.match(/contact[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (contactMatch) data.contactId = contactMatch[1];\n  \n  data.locationId = \"qRUMWXbQB0SlSnhYMDGP\";\n}\n\nreturn {\n  json: {\n    parsedData: data,\n    endpoint: endpoint,\n    method: method,\n    originalInput: $input.first().json.userInput\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        1152
+      ],
+      "id": "b7be998f-6ada-4c15-8180-dd5c989d8c0a",
+      "name": "Parse Calendar Ops"
+    },
+    {
+      "parameters": {
+        "url": "=https://services.leadconnectorhq.com{{ $json.endpoint }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        1296
+      ],
+      "id": "b3ba3417-2cbe-4316-b3a8-73bc21ff1f16",
+      "name": "API - Payment Ops",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Payment Operations\nconst input = $input.first().json.userInput.toLowerCase();\n\nlet endpoint = '';\nlet method = 'GET';\n\nif (input.includes('get order') || input.includes('order by id')) {\n  const orderMatch = input.match(/(?:id|order)[:\\s]+([A-Za-z0-9_\\-]+)/i);\n  if (orderMatch) {\n    endpoint = `/payments/orders/${orderMatch[1]}`;\n  }\n} else if (input.includes('list transaction') || input.includes('get transaction')) {\n  endpoint = '/payments/transactions';\n  // Add altId or altType if needed\n}\n\nreturn {\n  json: {\n    endpoint: endpoint,\n    method: method,\n    originalInput: $input.first().json.userInput\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        1296
+      ],
+      "id": "eae7a4c2-ed6c-40a9-b9d5-59a48b861424",
+      "name": "Parse Payment Ops"
+    },
+    {
+      "parameters": {
+        "url": "=https://services.leadconnectorhq.com/locations/{{ $json.locationId }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "highLevelApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Version",
+              "value": "2021-07-28"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        6736,
+        1440
+      ],
+      "id": "3f420616-1773-47ab-a43f-8849f44143b4",
+      "name": "API - Get Location",
+      "credentials": {
+        "highLevelApi": {
+          "id": "lrlxcP7rJHj7Z2OS",
+          "name": "HighLevel account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse Location Operations\nconst input = $input.first().json.userInput;\n\nreturn {\n  json: {\n    locationId: \"qRUMWXbQB0SlSnhYMDGP\",\n    originalInput: input\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6480,
+        1440
+      ],
+      "id": "d625f6a2-0e94-408d-b905-5574f3e1f2d4",
+      "name": "Parse Location Ops"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format Response for Main Orchestrator with ERROR CHECKING\nconst response = $input.first().json;\n\nlet formattedResponse = '';\n\n// CHECK FOR API ERRORS FIRST!\nif (response.error || response.message) {\n  // API returned an error\n  formattedResponse = `❌ Error: ${response.message || response.error || 'Unknown error'}\\n`;\n  if (response.details) {\n    formattedResponse += `Details: ${JSON.stringify(response.details)}`;\n  }\n  return {\n    json: {\n      response: formattedResponse,\n      success: false\n    }\n  };\n}\n\n// Check for HTTP error status\nif (response.statusCode && response.statusCode >= 400) {\n  formattedResponse = `❌ API Error (${response.statusCode}): ${response.message || 'Request failed'}`;\n  return {\n    json: {\n      response: formattedResponse,\n      success: false\n    }\n  };\n}\n\n// SUCCESS RESPONSES\nif (response.contact) {\n  // Contact response\n  const c = response.contact;\n  formattedResponse = `✅ Contact: ${c.firstName || ''} ${c.lastName || ''}\\n`;\n  formattedResponse += `📧 Email: ${c.email || 'N/A'}\\n`;\n  formattedResponse += `📱 Phone: ${c.phone || 'N/A'}\\n`;\n  formattedResponse += `🏢 Company: ${c.companyName || 'N/A'}\\n`;\n  formattedResponse += `🆔 ID: ${c.id}`;\n} else if (response.contacts && Array.isArray(response.contacts)) {\n  // List of contacts\n  formattedResponse = `📋 Found ${response.contacts.length} contact(s):\\n\\n`;\n  response.contacts.slice(0, 10).forEach((c, i) => {\n    formattedResponse += `${i + 1}. ${c.firstName || ''} ${c.lastName || ''}\\n`;\n    formattedResponse += `   📧 ${c.email || 'N/A'}\\n`;\n    formattedResponse += `   🆔 ${c.id}\\n\\n`;\n  });\n  if (response.contacts.length > 10) {\n    formattedResponse += `... and ${response.contacts.length - 10} more`;\n  }\n} else if (response.succeeded !== undefined) {\n  // Tags operation response\n  if (response.succeeded) {\n    formattedResponse = `✅ Tags updated successfully!`;\n  } else {\n    formattedResponse = `❌ Failed to update tags`;\n  }\n} else if (response.conversations) {\n  // Conversation response\n  formattedResponse = `💬 Conversations:\\n${JSON.stringify(response.conversations, null, 2)}`;\n} else if (response.opportunities) {\n  // Opportunity response\n  formattedResponse = `🎯 Opportunities:\\n${JSON.stringify(response.opportunities, null, 2)}`;\n} else if (response.events || response.appointments) {\n  // Calendar response\n  formattedResponse = `📅 Calendar Events:\\n${JSON.stringify(response, null, 2)}`;\n} else if (response.orders || response.transactions) {\n  // Payment response\n  formattedResponse = `💰 Payment Info:\\n${JSON.stringify(response, null, 2)}`;\n} else if (response.location) {\n  // Location response\n  const loc = response.location;\n  formattedResponse = `📍 Location: ${loc.name}\\n`;\n  formattedResponse += `🏢 Business: ${loc.businessName || 'N/A'}\\n`;\n  formattedResponse += `📧 Email: ${loc.email || 'N/A'}\\n`;\n  formattedResponse += `🆔 ID: ${loc.id}`;\n} else if (Object.keys(response).length === 0) {\n  // Empty response\n  formattedResponse = `⚠️ Operation returned no data. This might mean:\\n- Wrong Location ID\\n- No permissions\\n- API call failed silently`;\n} else {\n  // Unknown response format - show it\n  formattedResponse = `⚠️ Unexpected response format:\\n${JSON.stringify(response, null, 2)}`;\n}\n\nreturn {\n  json: {\n    response: formattedResponse,\n    success: true\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6976,
+        592
+      ],
+      "id": "5791385b-13f8-42eb-a00e-6f77ef21cc30",
+      "name": "Format Response"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "error-response",
+              "name": "response",
+              "value": "=❌ Error: {{ $json.message || $json.error || 'Unknown error occurred' }}\\n\\n💡 Tip: Check your command format and try again.\\n\\nExample formats:\\n• create contact firstName: John lastName: Doe email: john@example.com\\n• list contacts\\n• search contact email: john@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6976,
+        800
+      ],
+      "id": "b11cae53-1d19-4dbb-aaef-acb1a3a44a4b",
+      "name": "Format Error"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "help-response",
+              "name": "response",
+              "value": "=🤖 GoHighLevel Contact Management Help\\n\\n📋 Available Commands:\\n\\n**Contacts:**\\n• create contact firstName: John lastName: Doe email: john@example.com phone: +1234567890\\n• update contact id: xyz123 firstName: Jane\\n• upsert contact email: john@example.com firstName: John\\n• list contacts\\n• search contact email: john@example.com\\n• add tags to contact id: xyz123 tags: vip,customer\\n• remove tags from contact id: xyz123 tags: old\\n\\n**Conversations:**\\n• search conversation contact: xyz123\\n• send message conversation: abc123 message: Hello\\n\\n**Opportunities:**\\n• search opportunity contact: xyz123\\n• get pipelines\\n\\n**Calendar:**\\n• get calendar events calendar: cal123\\n• create appointment calendar: cal123 contact: xyz123\\n\\n**Payments:**\\n• get order id: order123\\n• list transactions\\n\\n**Location:**\\n• get location\\n\\nFor more help, visit: https://marketplace.gohighlevel.com/docs/",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        6480,
+        1568
+      ],
+      "id": "fff60816-9a44-4ed5-b94a-a10cccb0f0b7",
+      "name": "Help Response"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "create-contact-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "create contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "create_contact"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "upsert-contact-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "upsert contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "upsert_contact"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "update-contact-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "update contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "update_contact"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "list-contacts-1",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "list contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "list_contacts"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "get-all-contacts",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "list all contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "show-all-contacts",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "show all contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "get-contacts",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "get contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "list_contacts"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "search-contact-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "search contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "find-contact-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "find contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "search_contact"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "add-tags-1",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "add tag",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "add-tags-2",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "tag contact",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "add-tags-3",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "add label",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "add_tags"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "remove-tags-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "remove tag",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "delete-tag-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "delete tag",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "remove_tags"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "conversation-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "message-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "conversation_ops"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "opportunity-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "opportunit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "pipeline-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "pipeline",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "opportunity_ops"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "calendar-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "calendar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "appointment-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "appointment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "calendar_ops"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "payment-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "payment",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  },
+                  {
+                    "id": "order-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "order",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "payment_ops"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false
+                },
+                "conditions": [
+                  {
+                    "id": "location-check",
+                    "leftValue": "={{ $json.userInputLower }}",
+                    "rightValue": "location",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "location_ops"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        6192,
+        128
+      ],
+      "id": "17ab7fdd-e6f7-4b75-b982-a9a60843bbd5",
+      "name": "Operation Router1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Input": {
+      "main": [
+        [
+          {
+            "node": "Operation Router1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Create Contact": {
+      "main": [
+        [
+          {
+            "node": "API - Create Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Update Contact": {
+      "main": [
+        [
+          {
+            "node": "API - Update Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Upsert Contact": {
+      "main": [
+        [
+          {
+            "node": "API - Upsert Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse List Contacts": {
+      "main": [
+        [
+          {
+            "node": "API - List Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Search Contact": {
+      "main": [
+        [
+          {
+            "node": "API - Search Contact",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Add Tags": {
+      "main": [
+        [
+          {
+            "node": "API - Add Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Remove Tags": {
+      "main": [
+        [
+          {
+            "node": "API - Remove Tags",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Create Contact": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Update Contact": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Upsert Contact": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - List Contacts": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Search Contact": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Add Tags": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Remove Tags": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Conversation Ops": {
+      "main": [
+        [
+          {
+            "node": "API - Conversation Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Conversation Ops": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Opportunity Ops": {
+      "main": [
+        [
+          {
+            "node": "API - Opportunity Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Opportunity Ops": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Calendar Ops": {
+      "main": [
+        [
+          {
+            "node": "API - Calendar Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Calendar Ops": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Payment Ops": {
+      "main": [
+        [
+          {
+            "node": "API - Payment Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Payment Ops": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Location Ops": {
+      "main": [
+        [
+          {
+            "node": "API - Get Location",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Get Location": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Help Response": {
+      "main": [
+        [
+          {
+            "node": "Format Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Operation Router1": {
+      "main": [
+        [
+          {
+            "node": "Parse Create Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Upsert Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Update Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse List Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse List Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Search Contact",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Add Tags",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Remove Tags",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Conversation Ops",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Opportunity Ops",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Calendar Ops",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Payment Ops",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Parse Location Ops",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Help Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bb8e1676-821f-4d70-8505-b42a5d263347",
+  "meta": {
+    "instanceId": "b5ffc4697137355ab85702edbc66e3276e73f734e76279399445877c1ce97640"
+  },
+  "id": "t73KNpHZOvr3qUy1",
+  "tags": []
+}
